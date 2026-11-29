@@ -374,7 +374,7 @@
 <div class="hero">
   <div class="hero-badge">Alias Datenbank</div>
   <h1>BETTER<span>FLIX</span></h1>
-  <p>Show-Namen werden automatisch von der App gelesen</p>
+  <p>Show- und Film-Namen werden automatisch von der App gelesen</p>
 </div>
 
 <div class="main">
@@ -444,6 +444,21 @@
     </div>
     <button class="btn btn-primary" onclick="addAlias()">Hinzufügen</button>
     <div id="addStatus" class="status"></div>
+
+    <div class="card-title">Film-Alias hinzufügen</div>
+    <div class="add-row">
+      <div class="field">
+        <label>Original-Name (Google)</label>
+        <input type="text" id="movieFromInput" placeholder="z.B. Pain &amp; Gain" />
+      </div>
+      <div class="arrow-divider">→</div>
+      <div class="field">
+        <label>Seiten-Name (App)</label>
+        <input type="text" id="movieToInput" placeholder="z.B. pain-gain" />
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="addMovieAlias()">Hinzufügen</button>
+    <div id="movieAddStatus" class="status"></div>
   </div>
 
   <!-- ALIAS LISTE -->
@@ -468,6 +483,31 @@
     <div id="emptyState" class="empty-state" style="display:none">
       <div class="icon">🎬</div>
       <p>Noch keine Aliases vorhanden</p>
+    </div>
+  </div>
+
+  <!-- FILM ALIAS LISTE -->
+  <div class="card">
+    <div class="stats-bar">
+      <div class="stat">
+        <div class="stat-num" id="movieTotalCount">—</div>
+        <div class="stat-label">Film-Aliases</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="movieUserCount">—</div>
+        <div class="stat-label">Mitwirkende</div>
+      </div>
+    </div>
+
+    <div class="card-title">Film-Alias Liste</div>
+    <div id="loadingMovieState" class="empty-state">
+      <div class="icon">⏳</div>
+      <p>Lade Daten...</p>
+    </div>
+    <div class="alias-list" id="movieAliasList"></div>
+    <div id="movieEmptyState" class="empty-state" style="display:none">
+      <div class="icon">🎬</div>
+      <p>Noch keine Film-Aliases vorhanden</p>
     </div>
   </div>
 
@@ -499,6 +539,19 @@
   let currentUser = null;
   let currentAliases = {};
 
+  // Show aliases have no "kind"; movie aliases are marked with kind: "movie".
+  const showEntries = () => Object.fromEntries(
+    Object.entries(currentAliases).filter(([, a]) => a && a.kind !== "movie")
+  );
+  const movieEntries = () => Object.fromEntries(
+    Object.entries(currentAliases).filter(([, a]) => a && a.kind === "movie")
+  );
+  function movieSlug(value) {
+    return value.trim().toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+  }
+
   onAuthStateChanged(auth, (user) => {
     currentUser = user;
     if (user) {
@@ -513,20 +566,31 @@
       document.getElementById("userBar").style.display = "none";
     }
     renderList();
+    renderMovieList();
   });
 
   onValue(aliasesRef, (snapshot) => {
     document.getElementById("loadingState").style.display = "none";
+    document.getElementById("loadingMovieState").style.display = "none";
     currentAliases = snapshot.val() || {};
     renderList();
     updateStats();
+    renderMovieList();
+    updateMovieStats();
   });
 
   function updateStats() {
-    const entries = Object.values(currentAliases);
+    const entries = Object.values(showEntries());
     document.getElementById("totalCount").textContent = entries.length;
     const unique = new Set(entries.map(a => a.uid || a.addedBy)).size;
     document.getElementById("userCount").textContent = unique || 0;
+  }
+
+  function updateMovieStats() {
+    const entries = Object.values(movieEntries());
+    document.getElementById("movieTotalCount").textContent = entries.length;
+    const unique = new Set(entries.map(a => a.uid || a.addedBy)).size;
+    document.getElementById("movieUserCount").textContent = unique || 0;
   }
 
   window.switchTab = function(tab) {
@@ -573,7 +637,7 @@
     const to = document.getElementById("toInput").value.trim().toLowerCase();
     const status = document.getElementById("addStatus");
     if (!from || !to) { status.textContent = "✗ Beide Felder ausfüllen"; status.className = "status err"; return; }
-    const exists = Object.values(currentAliases).find(a => a.from === from);
+    const exists = Object.values(showEntries()).find(a => a.from === from);
     if (exists) { status.textContent = "✗ Existiert bereits"; status.className = "status err"; return; }
     try {
       await set(push(aliasesRef), {
@@ -596,11 +660,40 @@
     await remove(ref(db, `aliases/${key}`));
   };
 
+  window.addMovieAlias = async function() {
+    if (!currentUser) return;
+    const from = document.getElementById("movieFromInput").value.trim().toLowerCase();
+    const to = movieSlug(document.getElementById("movieToInput").value);
+    const status = document.getElementById("movieAddStatus");
+    if (!from || !to) { status.textContent = "✗ Beide Felder ausfüllen"; status.className = "status err"; return; }
+    const exists = Object.values(movieEntries()).find(a => a.from === from);
+    if (exists) { status.textContent = "✗ Existiert bereits"; status.className = "status err"; return; }
+    try {
+      await set(push(aliasesRef), {
+        from, to, kind: "movie",
+        addedBy: currentUser.displayName || currentUser.email,
+        uid: currentUser.uid
+      });
+      document.getElementById("movieFromInput").value = "";
+      document.getElementById("movieToInput").value = "";
+      status.textContent = "✓ Film-Alias hinzugefügt!";
+      status.className = "status ok";
+      setTimeout(() => status.textContent = "", 3000);
+    } catch (e) {
+      status.textContent = "✗ Fehler: " + e.message;
+      status.className = "status err";
+    }
+  };
+
+  window.deleteMovieAlias = async function(key) {
+    await remove(ref(db, `aliases/${key}`));
+  };
+
   function renderList() {
     const list = document.getElementById("aliasList");
     const empty = document.getElementById("emptyState");
     list.innerHTML = "";
-    const entries = Object.entries(currentAliases);
+    const entries = Object.entries(showEntries());
     if (entries.length === 0) { empty.style.display = "block"; return; }
     empty.style.display = "none";
 
@@ -616,6 +709,31 @@
           <span class="alias-by">${a.addedBy || "?"}</span>
         </div>
         ${canDelete ? `<button class="alias-del" onclick="deleteAlias('${key}')">✕</button>` : ""}
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  function renderMovieList() {
+    const list = document.getElementById("movieAliasList");
+    const empty = document.getElementById("movieEmptyState");
+    list.innerHTML = "";
+    const entries = Object.entries(movieEntries());
+    if (entries.length === 0) { empty.style.display = "block"; return; }
+    empty.style.display = "none";
+
+    entries.forEach(([key, a]) => {
+      const canDelete = currentUser && (currentUser.email === ADMIN_EMAIL || currentUser.uid === a.uid);
+      const div = document.createElement("div");
+      div.className = "alias-item";
+      div.innerHTML = `
+        <div class="alias-left">
+          <span class="alias-from">${a.from}</span>
+          <span class="alias-arrow">→</span>
+          <span class="alias-to">${a.to}</span>
+          <span class="alias-by">${a.addedBy || "?"}</span>
+        </div>
+        ${canDelete ? `<button class="alias-del" onclick="deleteMovieAlias('${key}')">✕</button>` : ""}
       `;
       list.appendChild(div);
     });
