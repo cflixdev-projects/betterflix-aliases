@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BetterFlix</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Bebas+Neue&display=swap');
+
+  :root {
+    --bg: #080810;
+    --surface: #0f0f1a;
+    --surface2: #16162a;
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(138,138,255,0.3);
+    --accent: #7c6fff;
+    --accent2: #5a4fd4;
+    --accent-glow: rgba(124,111,255,0.15);
+    --text: #f0f0f8;
+    --muted: #6060a0;
+    --muted2: #9090c0;
+    --green: #22d37a;
+    --red: #ff5566;
+    --gold: #f0c040;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(180deg, #12103a 0%, var(--bg) 100%);
+    padding: 48px 24px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: 50%; transform: translateX(-50%);
+    width: 500px; height: 200px;
+    background: radial-gradient(ellipse, rgba(124,111,255,0.2) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: rgba(124,111,255,0.15);
+    border: 1px solid rgba(124,111,255,0.3);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 56px;
+    letter-spacing: 4px;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .hero h1 span { color: var(--accent); }
+
+  .hero p {
+    color: var(--muted2);
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+  }
+
+  /* MAIN */
+  .main { max-width: 560px; margin: 0 auto; padding: 0 16px 48px; }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(124,111,255,0.4), transparent);
+  }
+
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title::before {
+    content: '';
+    display: inline-block;
+    width: 3px; height: 12px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 4px;
+    gap: 4px;
+    margin-bottom: 24px;
+    border: 1px solid var(--border);
+  }
+
+  .tab {
+    flex: 1;
+    padding: 9px;
+    border-radius: 9px;
+    background: transparent;
+    border: none;
+    color: var(--muted2);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    background: var(--accent);
+    color: white;
+    box-shadow: 0 4px 16px rgba(124,111,255,0.3);
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* INPUTS */
+  .field { margin-bottom: 12px; }
+
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted2);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  input[type="text"], input[type="password"], input[type="email"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+
+  input::placeholder { color: var(--muted); }
+
+  /* BUTTONS */
+  .btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 4px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    box-shadow: 0 4px 20px rgba(124,111,255,0.25);
+  }
+
+  .btn-primary:hover {
+    background: #9080ff;
+    box-shadow: 0 6px 24px rgba(124,111,255,0.4);
+    transform: translateY(-1px);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted2);
+    padding: 8px 16px;
+    width: auto;
+    font-size: 13px;
+  }
+
+  .btn-ghost:hover { border-color: var(--border-hover); color: var(--accent); }
+
+  /* STATUS */
+  .status {
+    font-size: 12px;
+    margin-top: 10px;
+    color: var(--muted);
+    min-height: 18px;
+    font-weight: 500;
+  }
+
+  .status.ok { color: var(--green); }
+  .status.err { color: var(--red); }
+
+  /* USER BAR */
+  .user-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 24px;
+  }
+
+  .user-info { display: flex; align-items: center; gap: 10px; }
+
+  .user-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #a060ff);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: white;
+  }
+
+  .user-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .user-role { font-size: 11px; color: var(--muted2); }
+
+  /* ADD FORM */
+  .add-row { display: flex; gap: 10px; margin-bottom: 12px; }
+  .add-row .field { flex: 1; margin-bottom: 0; }
+
+  .arrow-divider {
+    display: flex; align-items: flex-end; padding-bottom: 12px;
+    color: var(--muted); font-size: 18px;
+  }
+
+  /* ALIAS LIST */
+  .alias-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .alias-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: border-color 0.2s;
+  }
+
+  .alias-item:hover { border-color: var(--border-hover); }
+
+  .alias-left { display: flex; align-items: center; gap: 0; flex-wrap: wrap; }
+
+  .alias-from {
+    font-size: 13px; font-weight: 600;
+    color: var(--accent);
+    font-family: 'Inter', monospace;
+  }
+
+  .alias-arrow {
+    margin: 0 10px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .alias-to {
+    font-size: 13px; font-weight: 600;
+    color: var(--green);
+    font-family: 'Inter', monospace;
+  }
+
+  .alias-by {
+    margin-left: 12px;
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+
+  .alias-del {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: all 0.2s;
+    line-height: 1;
+  }
+
+  .alias-del:hover { color: var(--red); border-color: rgba(255,85,102,0.3); background: rgba(255,85,102,0.08); }
+
+  /* EMPTY / LOADING */
+  .empty-state {
+    text-align: center;
+    padding: 40px 0;
+    color: var(--muted);
+  }
+
+  .empty-state .icon { font-size: 36px; margin-bottom: 12px; opacity: 0.4; }
+  .empty-state p { font-size: 13px; }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .stat {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    text-align: center;
+  }
+
+  .stat-num { font-size: 20px; font-weight: 700; color: var(--accent); }
+  .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badge">Alias Datenbank</div>
+  <h1>BETTER<span>FLIX</span></h1>
+  <p>Show-Namen werden automatisch von der App gelesen</p>
+</div>
+
+<div class="main">
+
+  <!-- AUTH BOX -->
+  <div id="authBox" class="card">
+    <div class="tabs">
+      <button class="tab active" id="tabLoginBtn" onclick="switchTab('login')">Einloggen</button>
+      <button class="tab" id="tabRegisterBtn" onclick="switchTab('register')">Registrieren</button>
+    </div>
+
+    <div id="loginTab" class="tab-content active">
+      <div class="field">
+        <label>E-Mail</label>
+        <input type="email" id="loginEmail" placeholder="deine@email.com" />
+      </div>
+      <div class="field">
+        <label>Passwort</label>
+        <input type="password" id="loginPass" placeholder="••••••••" />
+      </div>
+      <button class="btn btn-primary" onclick="doLogin()">Einloggen</button>
+      <div id="loginStatus" class="status"></div>
+    </div>
+
+    <div id="registerTab" class="tab-content">
+      <div class="field">
+        <label>Benutzername</label>
+        <input type="text" id="regName" placeholder="z.B. TheLegend27" />
+      </div>
+      <div class="field">
+        <label>E-Mail</label>
+        <input type="email" id="regEmail" placeholder="deine@email.com" />
+      </div>
+      <div class="field">
+        <label>Passwort</label>
+        <input type="password" id="regPass" placeholder="min. 6 Zeichen" />
+      </div>
+      <button class="btn btn-primary" onclick="doRegister()">Account erstellen</button>
+      <div id="registerStatus" class="status"></div>
+    </div>
+  </div>
+
+  <!-- EINGELOGGT -->
+  <div id="userBar" class="card" style="display:none">
+    <div class="user-bar">
+      <div class="user-info">
+        <div class="user-avatar" id="userAvatar">?</div>
+        <div>
+          <div class="user-name" id="userLabel">—</div>
+          <div class="user-role" id="userRole">Mitglied</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost" onclick="doLogout()">Ausloggen</button>
+    </div>
+
+    <div class="card-title">Alias hinzufügen</div>
+    <div class="add-row">
+      <div class="field">
+        <label>App-Name</label>
+        <input type="text" id="fromInput" placeholder="z.B. invincible" />
+      </div>
+      <div class="arrow-divider">→</div>
+      <div class="field">
+        <label>Seiten-Name</label>
+        <input type="text" id="toInput" placeholder="z.B. unbesiegbar" />
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="addAlias()">Hinzufügen</button>
+    <div id="addStatus" class="status"></div>
+  </div>
+
+  <!-- ALIAS LISTE -->
+  <div class="card">
+    <div class="stats-bar">
+      <div class="stat">
+        <div class="stat-num" id="totalCount">—</div>
+        <div class="stat-label">Aliases</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="userCount">—</div>
+        <div class="stat-label">Mitwirkende</div>
+      </div>
+    </div>
+
+    <div class="card-title">Alias Liste</div>
+    <div id="loadingState" class="empty-state">
+      <div class="icon">⏳</div>
+      <p>Lade Daten...</p>
+    </div>
+    <div class="alias-list" id="aliasList"></div>
+    <div id="emptyState" class="empty-state" style="display:none">
+      <div class="icon">🎬</div>
+      <p>Noch keine Aliases vorhanden</p>
+    </div>
+  </div>
+
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, onValue, set, remove, push } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCNJh8ZppRt5MWIBC1h-xJaKhKJwlwb9bk",
+    authDomain: "betterflix-aliase.firebaseapp.com",
+    databaseURL: "https://betterflix-aliase-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "betterflix-aliase",
+    storageBucket: "betterflix-aliase.firebasestorage.app",
+    messagingSenderId: "74838863897",
+    appId: "1:74838863897:web:bfbbd7e537c5abf0557a88",
+    measurementId: "G-VM87TVWXRJ"
+  };
+
+  const ADMIN_EMAIL = "mertlet04@gmail.com";
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const auth = getAuth(app);
+  const aliasesRef = ref(db, "aliases");
+
+  let currentUser = null;
+  let currentAliases = {};
+
+  onAuthStateChanged(auth, (user) => {
+    currentUser = user;
+    if (user) {
+      document.getElementById("authBox").style.display = "none";
+      document.getElementById("userBar").style.display = "block";
+      const name = user.displayName || user.email;
+      document.getElementById("userLabel").textContent = name;
+      document.getElementById("userAvatar").textContent = name.charAt(0).toUpperCase();
+      document.getElementById("userRole").textContent = user.email === ADMIN_EMAIL ? "Admin" : "Mitglied";
+    } else {
+      document.getElementById("authBox").style.display = "block";
+      document.getElementById("userBar").style.display = "none";
+    }
+    renderList();
+  });
+
+  onValue(aliasesRef, (snapshot) => {
+    document.getElementById("loadingState").style.display = "none";
+    currentAliases = snapshot.val() || {};
+    renderList();
+    updateStats();
+  });
+
+  function updateStats() {
+    const entries = Object.values(currentAliases);
+    document.getElementById("totalCount").textContent = entries.length;
+    const unique = new Set(entries.map(a => a.uid || a.addedBy)).size;
+    document.getElementById("userCount").textContent = unique || 0;
+  }
+
+  window.switchTab = function(tab) {
+    document.getElementById("loginTab").classList.toggle("active", tab === "login");
+    document.getElementById("registerTab").classList.toggle("active", tab === "register");
+    document.getElementById("tabLoginBtn").classList.toggle("active", tab === "login");
+    document.getElementById("tabRegisterBtn").classList.toggle("active", tab === "register");
+  };
+
+  window.doLogin = async function() {
+    const email = document.getElementById("loginEmail").value.trim();
+    const pass = document.getElementById("loginPass").value;
+    const status = document.getElementById("loginStatus");
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+    } catch (e) {
+      status.textContent = "✗ " + friendlyError(e.code);
+      status.className = "status err";
+    }
+  };
+
+  window.doRegister = async function() {
+    const name = document.getElementById("regName").value.trim();
+    const email = document.getElementById("regEmail").value.trim();
+    const pass = document.getElementById("regPass").value;
+    const status = document.getElementById("registerStatus");
+    if (!name) { status.textContent = "✗ Benutzername eingeben"; status.className = "status err"; return; }
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      await updateProfile(cred.user, { displayName: name });
+      status.textContent = "✓ Account erstellt!";
+      status.className = "status ok";
+    } catch (e) {
+      status.textContent = "✗ " + friendlyError(e.code);
+      status.className = "status err";
+    }
+  };
+
+  window.doLogout = async function() { await signOut(auth); };
+
+  window.addAlias = async function() {
+    if (!currentUser) return;
+    const from = document.getElementById("fromInput").value.trim().toLowerCase();
+    const to = document.getElementById("toInput").value.trim().toLowerCase();
+    const status = document.getElementById("addStatus");
+    if (!from || !to) { status.textContent = "✗ Beide Felder ausfüllen"; status.className = "status err"; return; }
+    const exists = Object.values(currentAliases).find(a => a.from === from);
+    if (exists) { status.textContent = "✗ Existiert bereits"; status.className = "status err"; return; }
+    try {
+      await set(push(aliasesRef), {
+        from, to,
+        addedBy: currentUser.displayName || currentUser.email,
+        uid: currentUser.uid
+      });
+      document.getElementById("fromInput").value = "";
+      document.getElementById("toInput").value = "";
+      status.textContent = "✓ Alias hinzugefügt!";
+      status.className = "status ok";
+      setTimeout(() => status.textContent = "", 3000);
+    } catch (e) {
+      status.textContent = "✗ Fehler: " + e.message;
+      status.className = "status err";
+    }
+  };
+
+  window.deleteAlias = async function(key) {
+    await remove(ref(db, `aliases/${key}`));
+  };
+
+  function renderList() {
+    const list = document.getElementById("aliasList");
+    const empty = document.getElementById("emptyState");
+    list.innerHTML = "";
+    const entries = Object.entries(currentAliases);
+    if (entries.length === 0) { empty.style.display = "block"; return; }
+    empty.style.display = "none";
+
+    entries.forEach(([key, a]) => {
+      const canDelete = currentUser && (currentUser.email === ADMIN_EMAIL || currentUser.uid === a.uid);
+      const div = document.createElement("div");
+      div.className = "alias-item";
+      div.innerHTML = `
+        <div class="alias-left">
+          <span class="alias-from">${a.from}</span>
+          <span class="alias-arrow">→</span>
+          <span class="alias-to">${a.to}</span>
+          <span class="alias-by">${a.addedBy || "?"}</span>
+        </div>
+        ${canDelete ? `<button class="alias-del" onclick="deleteAlias('${key}')">✕</button>` : ""}
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  function friendlyError(code) {
+    const map = {
+      "auth/invalid-email": "Ungültige E-Mail",
+      "auth/user-not-found": "Kein Account gefunden",
+      "auth/wrong-password": "Falsches Passwort",
+      "auth/email-already-in-use": "E-Mail bereits registriert",
+      "auth/weak-password": "Passwort zu schwach (min. 6 Zeichen)",
+      "auth/invalid-credential": "Falsche E-Mail oder Passwort",
+    };
+    return map[code] || code;
+  }
+</script>
+
+</body>
+</html>
