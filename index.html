@@ -402,8 +402,8 @@
 
     <div id="loginTab" class="tab-content active">
       <div class="field">
-        <label>E-Mail</label>
-        <input type="email" id="loginEmail" placeholder="deine@email.com" />
+        <label>Benutzername</label>
+        <input type="text" id="loginUser" placeholder="dein Benutzername" autocomplete="username" />
       </div>
       <div class="field">
         <label>Passwort</label>
@@ -411,7 +411,14 @@
       </div>
       <button class="btn btn-primary" onclick="doLogin()">Einloggen</button>
       <div id="loginStatus" class="status"></div>
-      <button class="link-btn" onclick="resetPassword()">Passwort vergessen?</button>
+      <button class="link-btn" onclick="toggleReset()">Passwort vergessen?</button>
+      <div id="resetBox" style="display:none">
+        <div class="field">
+          <label>E-Mail für Reset-Link</label>
+          <input type="email" id="resetEmail" placeholder="deine@email.com" />
+        </div>
+        <button class="btn btn-ghost" onclick="resetPassword()">Reset-Link senden</button>
+      </div>
       <div id="resetStatus" class="status"></div>
     </div>
 
@@ -531,21 +538,21 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getDatabase, ref, onValue, set, remove, push } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+  import { getDatabase, ref, get, onValue, set, remove, push } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
   const firebaseConfig = {
-    apiKey: "AIzaSyCNJh8ZppRt5MWIBC1h-xJaKhKJwlwb9bk",
-    authDomain: "betterflix-aliase.firebaseapp.com",
-    databaseURL: "https://betterflix-aliase-default-rtdb.europe-west1.firebasedatabase.app",
-    projectId: "betterflix-aliase",
-    storageBucket: "betterflix-aliase.firebasestorage.app",
-    messagingSenderId: "74838863897",
-    appId: "1:74838863897:web:bfbbd7e537c5abf0557a88",
-    measurementId: "G-VM87TVWXRJ"
+    apiKey: "AIzaSyArrRBwbHdSeo24IRXHaHBpGUMbQVdECt8",
+    authDomain: "betterflix-aliases.firebaseapp.com",
+    databaseURL: "https://betterflix-aliases-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "betterflix-aliases",
+    storageBucket: "betterflix-aliases.firebasestorage.app",
+    messagingSenderId: "304837918206",
+    appId: "1:304837918206:web:9a685295fed47b1b0454af",
+    measurementId: "G-QDDQ6GWZFL"
   };
 
-  const ADMIN_EMAIL = "mertlet04@gmail.com";
+  const ADMIN_EMAIL = "icebreak301@gmail.com";
 
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
@@ -566,6 +573,14 @@
     return value.trim().toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "");
+  }
+
+  // Usernames are the login identifier; Firebase Auth still uses an email
+  // internally, so the mapping lives in the "usernames" node.
+  function usernameKey(value) {
+    return value.trim().toLowerCase()
+      .replace(/\s+/g, "-")
+      .replace(/[.#$\[\]\/]/g, "");
   }
 
   onAuthStateChanged(auth, (user) => {
@@ -617,22 +632,34 @@
   };
 
   window.doLogin = async function() {
-    const email = document.getElementById("loginEmail").value.trim();
+    const name = document.getElementById("loginUser").value.trim();
     const pass = document.getElementById("loginPass").value;
     const status = document.getElementById("loginStatus");
+    if (!name) { status.textContent = "✗ Benutzername eingeben"; status.className = "status err"; return; }
     try {
-      await signInWithEmailAndPassword(auth, email, pass);
+      const snap = await get(ref(db, "usernames/" + usernameKey(name)));
+      if (!snap.exists()) {
+        status.textContent = "✗ Benutzername nicht gefunden";
+        status.className = "status err";
+        return;
+      }
+      await signInWithEmailAndPassword(auth, snap.val().email, pass);
     } catch (e) {
       status.textContent = "✗ " + friendlyError(e.code);
       status.className = "status err";
     }
   };
 
+  window.toggleReset = function() {
+    const box = document.getElementById("resetBox");
+    box.style.display = box.style.display === "none" ? "block" : "none";
+  };
+
   window.resetPassword = async function() {
-    const email = document.getElementById("loginEmail").value.trim();
+    const email = document.getElementById("resetEmail").value.trim();
     const status = document.getElementById("resetStatus");
     if (!email) {
-      status.textContent = "✗ E-Mail oben eingeben";
+      status.textContent = "✗ E-Mail eingeben";
       status.className = "status err";
       return;
     }
@@ -653,8 +680,16 @@
     const status = document.getElementById("registerStatus");
     if (!name) { status.textContent = "✗ Benutzername eingeben"; status.className = "status err"; return; }
     try {
+      const key = usernameKey(name);
+      const taken = await get(ref(db, "usernames/" + key));
+      if (taken.exists()) {
+        status.textContent = "✗ Benutzername bereits vergeben";
+        status.className = "status err";
+        return;
+      }
       const cred = await createUserWithEmailAndPassword(auth, email, pass);
       await updateProfile(cred.user, { displayName: name });
+      await set(ref(db, "usernames/" + key), { email, uid: cred.user.uid });
       status.textContent = "✓ Account erstellt!";
       status.className = "status ok";
     } catch (e) {
@@ -783,6 +818,7 @@
       "auth/invalid-credential": "Falsche E-Mail oder Passwort",
       "auth/too-many-requests": "Zu viele Versuche – bitte später erneut",
       "auth/network-request-failed": "Netzwerkfehler",
+      "auth/operation-not-allowed": "E-Mail/Passwort im Firebase-Projekt nicht aktiviert",
     };
     return map[code] || code;
   }
