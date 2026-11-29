@@ -230,6 +230,20 @@
 
   .btn-ghost:hover { border-color: var(--border-hover); color: var(--accent); }
 
+  .link-btn {
+    background: transparent;
+    border: none;
+    padding: 6px 0 0 0;
+    margin-top: 2px;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted2);
+    cursor: pointer;
+  }
+
+  .link-btn:hover { color: var(--accent); }
+
   /* STATUS */
   .status {
     font-size: 12px;
@@ -397,6 +411,8 @@
       </div>
       <button class="btn btn-primary" onclick="doLogin()">Einloggen</button>
       <div id="loginStatus" class="status"></div>
+      <button class="link-btn" onclick="resetPassword()">Passwort vergessen?</button>
+      <div id="resetStatus" class="status"></div>
     </div>
 
     <div id="registerTab" class="tab-content">
@@ -516,7 +532,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import { getDatabase, ref, onValue, set, remove, push } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCNJh8ZppRt5MWIBC1h-xJaKhKJwlwb9bk",
@@ -606,6 +622,24 @@
     const status = document.getElementById("loginStatus");
     try {
       await signInWithEmailAndPassword(auth, email, pass);
+    } catch (e) {
+      status.textContent = "✗ " + friendlyError(e.code);
+      status.className = "status err";
+    }
+  };
+
+  window.resetPassword = async function() {
+    const email = document.getElementById("loginEmail").value.trim();
+    const status = document.getElementById("resetStatus");
+    if (!email) {
+      status.textContent = "✗ E-Mail oben eingeben";
+      status.className = "status err";
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, email);
+      status.textContent = "✓ Link an " + email + " gesendet";
+      status.className = "status ok";
     } catch (e) {
       status.textContent = "✗ " + friendlyError(e.code);
       status.className = "status err";
@@ -747,6 +781,8 @@
       "auth/email-already-in-use": "E-Mail bereits registriert",
       "auth/weak-password": "Passwort zu schwach (min. 6 Zeichen)",
       "auth/invalid-credential": "Falsche E-Mail oder Passwort",
+      "auth/too-many-requests": "Zu viele Versuche – bitte später erneut",
+      "auth/network-request-failed": "Netzwerkfehler",
     };
     return map[code] || code;
   }
