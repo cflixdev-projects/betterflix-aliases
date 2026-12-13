@@ -527,6 +527,15 @@
   }
   /* hide netlify badge */
   #nl-badge-frame, [id^='nl-badge'], [id*='netlify-badge'], [data-netlify-badge], a[href*="netlify.com"][style*="position"], iframe[src*="netlify"], iframe[title*="Netlify"]{display:none!important;visibility:hidden!important;pointer-events:none!important;}
+.quick-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.quick-links .quick-link { min-width: 0; }
+@media (min-width: 640px) {
+  .quick-links { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .quick-links { grid-template-columns: 1fr; }
+  .quick-links .quick-link { padding: 12px 14px !important; }
+}
 </style>
 </head>
 <body>
@@ -540,7 +549,7 @@
 <div class="main">
 
   <!-- QUICK LINKS -->
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:16px;">
+  <div class="quick-links">
     <a href="https://cflixdev-projects.github.io/betterflix-site/" target="_blank" rel="noopener" class="quick-link" style="display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;text-decoration:none;color:var(--text);transition:border-color .15s,background .15s;" onmouseover="this.style.borderColor='#5b21b6';this.style.background='#1a1630'" onmouseout="this.style.borderColor='var(--border)';this.style.background='var(--bg2)'">
       <span style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:rgba(124,58,237,.14);overflow:hidden;flex-shrink:0;">
         <img src="https://cflixdev-projects.github.io/betterflix-site/assets/icon.png?v=1.2.0" alt="BetterFlix" style="width:22px;height:22px;object-fit:contain;display:block;" />
